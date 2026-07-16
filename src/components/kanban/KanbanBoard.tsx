@@ -286,12 +286,20 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={selectionMode ? "default" : "outline"}
+              onClick={() => (selectionMode ? exitSelection() : setSelectionMode(true))}
+            >
+              <CheckSquare className="h-4 w-4 mr-1" /> {selectionMode ? "Sair da seleção" : "Selecionar"}
+            </Button>
             <Button size="sm" variant="outline" onClick={() => setMembersOpen(true)}>
               <Users className="h-4 w-4 mr-1" /> Membros
             </Button>
             <Button size="sm" variant="outline" onClick={() => setColumnsOpen(true)}>
               <Settings2 className="h-4 w-4 mr-1" /> Colunas
             </Button>
+
             <Dialog open={newOpen} onOpenChange={setNewOpen}>
               <DialogTrigger asChild>
                 <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Nova tarefa</Button>
