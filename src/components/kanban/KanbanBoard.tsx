@@ -462,8 +462,12 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
                         openEntry={openEntries[t.id] ?? null}
                         isDone={isDoneCol}
                         onOpen={() => setOpenTask(t)}
+                        selectionMode={selectionMode}
+                        selected={selectedIds.has(t.id)}
+                        onToggleSelect={() => toggleSelect(t.id)}
                       />
                     ))}
+
                   </SortableContext>
                 </Column>
               );
