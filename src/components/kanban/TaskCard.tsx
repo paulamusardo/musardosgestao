@@ -17,6 +17,9 @@ export function TaskCardView({
   isDone,
   onOpen,
   dragging,
+  selectionMode,
+  selected,
+  onToggleSelect,
 }: {
   task: Task;
   assignees?: Profile[];
@@ -24,8 +27,14 @@ export function TaskCardView({
   isDone?: boolean;
   onOpen?: () => void;
   dragging?: boolean;
+  selectionMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    disabled: selectionMode,
+  });
   const style = { transform: CSS.Translate.toString(transform), transition };
 
   const due = task.due_date ? new Date(task.due_date) : null;
@@ -48,13 +57,19 @@ export function TaskCardView({
     if (isDragging) justDragged.current = true;
   }, [isDragging]);
 
+  const dragProps = selectionMode ? {} : { ...attributes, ...listeners };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
+      {...dragProps}
       onClick={(e) => {
+        if (selectionMode) {
+          e.stopPropagation();
+          onToggleSelect?.();
+          return;
+        }
         if (justDragged.current) {
           justDragged.current = false;
           return;
@@ -63,10 +78,20 @@ export function TaskCardView({
         e.stopPropagation();
         onOpen?.();
       }}
-      className={`group cursor-grab active:cursor-grabbing select-none rounded-lg border bg-card p-3 shadow-sm hover:shadow-md hover:border-primary/40 transition overflow-hidden ${
+      className={`group relative ${selectionMode ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"} select-none rounded-lg border bg-card p-3 shadow-sm hover:shadow-md hover:border-primary/40 transition overflow-hidden ${
         isDragging || dragging ? "opacity-60 ring-2 ring-primary" : ""
-      }`}
+      } ${selected ? "ring-2 ring-primary border-primary" : ""}`}
     >
+      {selectionMode && (
+        <div
+          className={`absolute top-2 right-2 h-5 w-5 rounded-full border-2 flex items-center justify-center ${
+            selected ? "bg-primary border-primary text-primary-foreground" : "bg-background border-muted-foreground/40"
+          }`}
+        >
+          {selected && <Check className="h-3 w-3" />}
+        </div>
+      )}
+
       <PinnedAttachmentPreview taskId={task.id} />
       <div className="text-sm font-medium leading-snug">{task.title}</div>
       {task.description && stripHtml(task.description) && (
