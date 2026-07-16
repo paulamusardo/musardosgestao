@@ -24,7 +24,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Users, Settings2, Filter, Calendar as CalIcon, UserCheck } from "lucide-react";
+import { ArrowLeft, Plus, Users, Settings2, Filter, Calendar as CalIcon, UserCheck, CheckSquare, X, FileText } from "lucide-react";
 import { Column } from "./Column";
 import { TaskCardView } from "./TaskCard";
 import { TaskDialog } from "./TaskDialog";
@@ -53,6 +53,29 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
   const [membersOpen, setMembersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [assigneeFilter, setAssigneeFilter] = useState<"all" | "unassigned" | "assigned" | string>("all");
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const exitSelection = () => { setSelectionMode(false); setSelectedIds(new Set()); };
+
+  const bulkMarkContent = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return;
+    const { error } = await supabase.from("tasks").update({ is_content: true }).in("id", ids);
+    if (error) return toast.error(error.message);
+    toast.success(`${ids.length} card(s) marcados como concluídos`);
+    exitSelection();
+    loadTasks();
+  };
+
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -263,12 +286,20 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={selectionMode ? "default" : "outline"}
+              onClick={() => (selectionMode ? exitSelection() : setSelectionMode(true))}
+            >
+              <CheckSquare className="h-4 w-4 mr-1" /> {selectionMode ? "Sair da seleção" : "Selecionar"}
+            </Button>
             <Button size="sm" variant="outline" onClick={() => setMembersOpen(true)}>
               <Users className="h-4 w-4 mr-1" /> Membros
             </Button>
             <Button size="sm" variant="outline" onClick={() => setColumnsOpen(true)}>
               <Settings2 className="h-4 w-4 mr-1" /> Colunas
             </Button>
+
             <Dialog open={newOpen} onOpenChange={setNewOpen}>
               <DialogTrigger asChild>
                 <Button size="sm"><Plus className="h-4 w-4 mr-1" /> Nova tarefa</Button>
@@ -431,8 +462,12 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
                         openEntry={openEntries[t.id] ?? null}
                         isDone={isDoneCol}
                         onOpen={() => setOpenTask(t)}
+                        selectionMode={selectionMode}
+                        selected={selectedIds.has(t.id)}
+                        onToggleSelect={() => toggleSelect(t.id)}
                       />
                     ))}
+
                   </SortableContext>
                 </Column>
               );
@@ -457,6 +492,23 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
 
       <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
       <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
+      <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
+      <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
+
+      {selectionMode && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full border bg-card shadow-lg px-4 py-2 flex items-center gap-3">
+          <span className="text-sm">
+            <strong>{selectedIds.size}</strong> selecionado(s)
+          </span>
+          <Button size="sm" onClick={bulkMarkContent} disabled={selectedIds.size === 0}>
+            <FileText className="h-4 w-4 mr-1" /> Marcar como concluído
+          </Button>
+          <Button size="sm" variant="ghost" onClick={exitSelection}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
+
 }
