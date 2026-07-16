@@ -382,6 +382,7 @@ export type Database = {
           description: string | null
           due_date: string | null
           id: string
+          is_content: boolean
           position: number
           project_id: string | null
           status: Database["public"]["Enums"]["task_status"]
@@ -396,6 +397,7 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          is_content?: boolean
           position?: number
           project_id?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -410,6 +412,7 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          is_content?: boolean
           position?: number
           project_id?: string | null
           status?: Database["public"]["Enums"]["task_status"]
