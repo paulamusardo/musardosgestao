@@ -306,13 +306,13 @@ export function TaskDialog({
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-muted text-muted-foreground hover:bg-accent"
             )}
-            title="Cards marcados como conteúdo não aparecem no calendário"
+            title="Cards marcados como concluídos não aparecem no calendário"
           >
             <FileText className="h-3.5 w-3.5" />
-            {task.is_content ? "Marcado como conteúdo" : "Marcar como conteúdo"}
+            {task.is_content ? "Marcado como concluído" : "Marcar como concluído"}
           </button>
           <p className="text-[11px] text-muted-foreground mt-1">
-            Cards de conteúdo não aparecem no calendário.
+            Cards concluídos não aparecem no calendário.
           </p>
         </div>
 
