@@ -296,6 +296,27 @@ export function TaskDialog({
           </div>
         </div>
 
+        <div>
+          <button
+            type="button"
+            onClick={() => save({ is_content: !task.is_content })}
+            className={cn(
+              "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition",
+              task.is_content
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            )}
+            title="Cards marcados como conteúdo não aparecem no calendário"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {task.is_content ? "Marcado como conteúdo" : "Marcar como conteúdo"}
+          </button>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Cards de conteúdo não aparecem no calendário.
+          </p>
+        </div>
+
+
         <div className="rounded-lg border p-3 flex items-center gap-3">
           <Timer className={`h-5 w-5 ${openEntry ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
           <div className="flex-1">
