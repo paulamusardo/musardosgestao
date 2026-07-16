@@ -120,7 +120,7 @@ export function TaskDialog({
     return () => { supabase.removeChannel(ch); };
   }, [task.id]);
 
-  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null }>) => {
+  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean }>) => {
     const { data, error } = await supabase
       .from("tasks")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
