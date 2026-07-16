@@ -88,6 +88,7 @@ function CalendarPage() {
       .from("tasks")
       .select("*")
       .not("due_date", "is", null)
+      .or("is_content.is.null,is_content.eq.false")
       .gte("due_date", range.start.toISOString())
       .lte("due_date", range.end.toISOString());
     if (baseIds) q = q.in("id", baseIds);

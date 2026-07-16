@@ -11,6 +11,7 @@ export type Task = {
   project_id: string | null;
   created_by: string;
   total_seconds: number;
+  is_content: boolean;
   created_at: string;
   updated_at: string;
 };

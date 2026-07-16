@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar as CalIcon, Trash2, Send, Timer, UserCheck, FolderKanban, Copy } from "lucide-react";
+import { Calendar as CalIcon, Trash2, Send, Timer, UserCheck, FolderKanban, Copy, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -120,7 +120,7 @@ export function TaskDialog({
     return () => { supabase.removeChannel(ch); };
   }, [task.id]);
 
-  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null }>) => {
+  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean }>) => {
     const { data, error } = await supabase
       .from("tasks")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -295,6 +295,27 @@ export function TaskDialog({
             </Popover>
           </div>
         </div>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => save({ is_content: !task.is_content })}
+            className={cn(
+              "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition",
+              task.is_content
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-muted text-muted-foreground hover:bg-accent"
+            )}
+            title="Cards marcados como conteúdo não aparecem no calendário"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {task.is_content ? "Marcado como conteúdo" : "Marcar como conteúdo"}
+          </button>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Cards de conteúdo não aparecem no calendário.
+          </p>
+        </div>
+
 
         <div className="rounded-lg border p-3 flex items-center gap-3">
           <Timer className={`h-5 w-5 ${openEntry ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
