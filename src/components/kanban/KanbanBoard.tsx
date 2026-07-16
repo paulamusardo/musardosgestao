@@ -492,6 +492,23 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
 
       <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
       <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
+      <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
+      <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
+
+      {selectionMode && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full border bg-card shadow-lg px-4 py-2 flex items-center gap-3">
+          <span className="text-sm">
+            <strong>{selectedIds.size}</strong> selecionado(s)
+          </span>
+          <Button size="sm" onClick={bulkMarkContent} disabled={selectedIds.size === 0}>
+            <FileText className="h-4 w-4 mr-1" /> Marcar como concluído
+          </Button>
+          <Button size="sm" variant="ghost" onClick={exitSelection}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
+
 }
