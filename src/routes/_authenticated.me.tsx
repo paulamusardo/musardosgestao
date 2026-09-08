@@ -86,7 +86,7 @@ function MyKanbanPage() {
 
   useEffect(() => {
     load();
-    const ch = supabase.channel("me-kanban")
+    const ch = supabase.channel(`me-kanban-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "task_assignees" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "task_time_entries" }, load)

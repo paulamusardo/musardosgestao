@@ -69,7 +69,7 @@ export function ProjectsList() {
   useEffect(() => {
     load();
     const ch = supabase
-      .channel("projects-rt")
+      .channel(`projects-rt-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "project_members" }, () =>
         load(),

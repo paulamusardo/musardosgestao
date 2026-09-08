@@ -50,7 +50,7 @@ export function MembersDialog({
     if (!open) return;
     load();
     const ch = supabase
-      .channel(`members-${projectId}`)
+      .channel(`members-${projectId}-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "project_members", filter: `project_id=eq.${projectId}` }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(ch); };

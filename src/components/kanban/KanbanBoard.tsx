@@ -159,7 +159,7 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
     loadMembers();
     loadTasks();
     const ch = supabase
-      .channel(`board-${projectId}`)
+      .channel(`board-${projectId}-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks", filter: `project_id=eq.${projectId}` }, () => loadTasks())
       .on("postgres_changes", { event: "*", schema: "public", table: "project_columns", filter: `project_id=eq.${projectId}` }, () => loadColumns())
       .on("postgres_changes", { event: "*", schema: "public", table: "project_members", filter: `project_id=eq.${projectId}` }, () => loadMembers())

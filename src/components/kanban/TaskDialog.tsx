@@ -110,7 +110,7 @@ export function TaskDialog({
   useEffect(() => {
     loadComments();
     const ch = supabase
-      .channel(`comments-${task.id}`)
+      .channel(`comments-${task.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "comments", filter: `task_id=eq.${task.id}` },
