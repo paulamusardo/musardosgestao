@@ -52,9 +52,11 @@ export function TaskCardView({
     return () => clearInterval(t);
   }, [openEntry?.id]);
 
-  const liveSeconds = openEntry
-    ? task.total_seconds + Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
-    : task.total_seconds;
+  const runningSeconds = openEntry
+    ? Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
+    : 0;
+  const liveSeconds = task.total_seconds + runningSeconds;
+  const longRunning = runningSeconds > 4 * 3600;
 
   // Track recent drag so the synthetic click after pointer release does not open the dialog.
   const justDragged = useRef(false);
