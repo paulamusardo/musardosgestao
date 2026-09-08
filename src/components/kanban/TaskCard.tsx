@@ -4,17 +4,20 @@ import { CSS } from "@dnd-kit/utilities";
 import { Calendar, Timer, Check } from "lucide-react";
 import { format, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Paperclip, AlertTriangle, FileText } from "lucide-react";
 import type { Task, Profile, TaskTimeEntry } from "./types";
 import { formatDuration } from "./types";
 import { stripHtml } from "./RichTextEditor";
-import { AttachmentCount, PinnedAttachmentPreview } from "./AttachmentList";
 
+export type PinnedPreview = { name: string; mime: string | null; url: string | null };
 
 export function TaskCardView({
   task,
   assignees,
   openEntry,
   isDone,
+  attachmentCount = 0,
+  pinned,
   onOpen,
   dragging,
   selectionMode,
@@ -25,6 +28,8 @@ export function TaskCardView({
   assignees?: Profile[];
   openEntry?: TaskTimeEntry | null;
   isDone?: boolean;
+  attachmentCount?: number;
+  pinned?: PinnedPreview;
   onOpen?: () => void;
   dragging?: boolean;
   selectionMode?: boolean;
