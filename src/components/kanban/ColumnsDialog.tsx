@@ -134,7 +134,7 @@ export function ColumnsDialog({
                 <Timer className="h-3.5 w-3.5" />
               </button>
               {isOwner && (
-                <button onClick={() => remove(c)} className="text-muted-foreground hover:text-destructive">
+                <button onClick={() => setPendingDelete(c)} className="text-muted-foreground hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
