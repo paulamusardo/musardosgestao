@@ -133,7 +133,19 @@ export function TaskCardView({
             {formatDuration(liveSeconds)}
           </div>
         )}
-        <AttachmentCount taskId={task.id} />
+        {longRunning && (
+          <div
+            className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400"
+            title="Cronômetro rodando há mais de 4 horas — lembre de pausar ou concluir a tarefa"
+          >
+            <AlertTriangle className="h-3 w-3" /> cronômetro esquecido?
+          </div>
+        )}
+        {attachmentCount > 0 && (
+          <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+            <Paperclip className="h-3 w-3" /> {attachmentCount}
+          </span>
+        )}
         <div className="ml-auto flex -space-x-1.5">
           {(assignees ?? []).slice(0, 3).map((p) => {
             const name = p.display_name || p.email || "?";
