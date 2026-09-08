@@ -476,10 +476,10 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
         })}
       </div>
 
-      <main className="flex-1 overflow-x-auto">
+      <main className="flex-1 overflow-x-auto board-scroll">
 
         <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
-          <div className="flex gap-4 p-6 min-w-max h-[calc(100vh-3.5rem)]">
+          <div className="flex gap-4 p-3 sm:p-6 w-full h-[calc(100vh-3.5rem)]">
             {sortedColumns.map((col) => {
               const items = grouped[col.id] ?? [];
               const isDoneCol = col.position === Math.max(...sortedColumns.map((c) => c.position));
@@ -493,12 +493,15 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
                         assignees={assigneesByTask[t.id]}
                         openEntry={openEntries[t.id] ?? null}
                         isDone={isDoneCol}
+                        attachmentCount={attCounts[t.id] ?? 0}
+                        pinned={pinnedByTask[t.id]}
                         onOpen={() => setOpenTask(t)}
                         selectionMode={selectionMode}
                         selected={selectedIds.has(t.id)}
                         onToggleSelect={() => toggleSelect(t.id)}
                       />
                     ))}
+
 
                   </SortableContext>
                 </Column>
@@ -522,10 +525,12 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
         />
       )}
 
-      <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
-      <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
-      <MembersDialog projectId={projectId} isOwner={isOwner} open={membersOpen} onClose={() => setMembersOpen(false)} />
-      <ColumnsDialog projectId={projectId} columns={columns} isOwner={isOwner} open={columnsOpen} onClose={() => setColumnsOpen(false)} />
+      {membersOpen && (
+        <MembersDialog projectId={projectId} isOwner={isOwner} open onClose={() => setMembersOpen(false)} />
+      )}
+      {columnsOpen && (
+        <ColumnsDialog projectId={projectId} columns={columns} tasks={tasks} isOwner={isOwner} open onClose={() => setColumnsOpen(false)} />
+      )}
 
       {selectionMode && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full border bg-card shadow-lg px-4 py-2 flex items-center gap-3">
