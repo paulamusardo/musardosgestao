@@ -13,18 +13,21 @@ const COLOR_PALETTE = ["#94a3b8", "#3b82f6", "#f59e0b", "#10b981", "#ef4444", "#
 export function ColumnsDialog({
   projectId,
   columns,
+  tasks = [],
   isOwner,
   open,
   onClose,
 }: {
   projectId: string;
   columns: ProjectColumn[];
+  tasks?: Task[];
   isOwner: boolean;
   open: boolean;
   onClose: () => void;
 }) {
   const [local, setLocal] = useState<ProjectColumn[]>(columns);
   const [newLabel, setNewLabel] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<ProjectColumn | null>(null);
 
   useEffect(() => { setLocal(columns); }, [columns]);
 
