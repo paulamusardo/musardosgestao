@@ -124,6 +124,12 @@
   }
 }
 
+/* While a dialog is open, freeze inner scroll containers too (Radix only locks body) */
+body[data-scroll-locked] .board-scroll,
+body[data-scroll-locked] .page-scroll {
+  overflow: hidden !important;
+}
+
 /* Rich text editor content */
 .rte-content { line-height: 1.5; }
 .rte-content p { margin: 0.25rem 0; }

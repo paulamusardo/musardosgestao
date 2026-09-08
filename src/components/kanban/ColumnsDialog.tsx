@@ -6,25 +6,28 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Trash2, ArrowUp, ArrowDown, Plus, Timer } from "lucide-react";
-import type { ProjectColumn } from "./types";
+import type { ProjectColumn, Task } from "./types";
 
 const COLOR_PALETTE = ["#94a3b8", "#3b82f6", "#f59e0b", "#10b981", "#ef4444", "#a855f7", "#06b6d4", "#ec4899"];
 
 export function ColumnsDialog({
   projectId,
   columns,
+  tasks = [],
   isOwner,
   open,
   onClose,
 }: {
   projectId: string;
   columns: ProjectColumn[];
+  tasks?: Task[];
   isOwner: boolean;
   open: boolean;
   onClose: () => void;
 }) {
   const [local, setLocal] = useState<ProjectColumn[]>(columns);
   const [newLabel, setNewLabel] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<ProjectColumn | null>(null);
 
   useEffect(() => { setLocal(columns); }, [columns]);
 
@@ -68,16 +71,35 @@ export function ColumnsDialog({
     setNewLabel("");
   };
 
-  const remove = async (c: ProjectColumn) => {
-    if (!confirm(`Excluir coluna "${c.label}"? Tarefas ficarão sem coluna.`)) return;
+  const countIn = (id: string) => tasks.filter((t) => t.column_id === id).length;
+
+  const confirmRemove = async () => {
+    const c = pendingDelete;
+    if (!c) return;
+    setPendingDelete(null);
     const { error } = await supabase.from("project_columns").delete().eq("id", c.id);
     if (error) return toast.error(error.message);
+    toast.success(`Coluna "${c.label}" excluída`);
   };
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>Configurar colunas</DialogTitle></DialogHeader>
+        {pendingDelete && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 space-y-2">
+            <p className="text-sm">
+              Excluir a coluna <strong>{pendingDelete.label}</strong>?
+              {countIn(pendingDelete.id) > 0
+                ? ` ${countIn(pendingDelete.id)} tarefa(s) desta coluna ficarão sem coluna e sairão do quadro até você movê-las para outra coluna.`
+                : " Ela está vazia."}
+            </p>
+            <div className="flex gap-2 justify-end">
+              <Button size="sm" variant="ghost" onClick={() => setPendingDelete(null)}>Cancelar</Button>
+              <Button size="sm" variant="destructive" onClick={confirmRemove}>Excluir coluna</Button>
+            </div>
+          </div>
+        )}
         <div className="space-y-2 max-h-96 overflow-y-auto">
           {local.sort((a, b) => a.position - b.position).map((c, idx) => (
             <div key={c.id} className="flex items-center gap-2 p-2 rounded-md border">
@@ -112,7 +134,7 @@ export function ColumnsDialog({
                 <Timer className="h-3.5 w-3.5" />
               </button>
               {isOwner && (
-                <button onClick={() => remove(c)} className="text-muted-foreground hover:text-destructive">
+                <button onClick={() => setPendingDelete(c)} className="text-muted-foreground hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}

@@ -75,7 +75,7 @@ export function NotificationsBell() {
     if (!user) return;
     load();
     const ch = supabase
-      .channel(`notifs-${user.id}`)
+      .channel(`notifs-${user.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },

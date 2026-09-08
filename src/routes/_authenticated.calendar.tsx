@@ -47,7 +47,7 @@ function CalendarPage() {
   const [people, setPeople] = useState<Profile[]>([]);
   const [assigneesByTask, setAssigneesByTask] = useState<Record<string, string[]>>({});
   const [selectedPeople, setSelectedPeople] = useState<Set<string>>(new Set());
-  const [includeUnassigned, setIncludeUnassigned] = useState(true);
+  const [unassignedSelected, setUnassignedSelected] = useState(false);
   const [selectedClients, setSelectedClients] = useState<Set<string>>(new Set()); // project ids; "personal" for sem cliente
 
   const [openTask, setOpenTask] = useState<Task | null>(null);
@@ -96,9 +96,11 @@ function CalendarPage() {
     const list = ((data ?? []) as unknown) as Task[];
     setTasks(list);
 
-    const projIds = Array.from(new Set(list.map((t) => t.project_id).filter(Boolean) as string[]));
-    if (projIds.length) {
-      const { data: ps } = await supabase.from("projects").select("*").in("id", projIds);
+    // All projects the user belongs to, so the client filter lists every client
+    const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
+    const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
+    if (memberIds.length) {
+      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds);
       setProjects((ps ?? []) as Project[]);
     } else {
       setProjects([]);
@@ -168,10 +170,10 @@ function CalendarPage() {
     return tasks.filter((t) => {
       const aids = assigneesByTask[t.id] ?? [];
       // people filter
-      if (selectedPeople.size > 0 || !includeUnassigned) {
+      if (selectedPeople.size > 0 || unassignedSelected) {
         const matchesPerson = aids.some((id) => selectedPeople.has(id));
         const isUnassigned = aids.length === 0;
-        if (!matchesPerson && !(isUnassigned && includeUnassigned)) return false;
+        if (!matchesPerson && !(isUnassigned && unassignedSelected)) return false;
       }
       // clients filter
       if (selectedClients.size > 0) {
@@ -186,7 +188,7 @@ function CalendarPage() {
       }
       return true;
     });
-  }, [tasks, assigneesByTask, selectedPeople, includeUnassigned, selectedClients, projectsById]);
+  }, [tasks, assigneesByTask, selectedPeople, unassignedSelected, selectedClients, projectsById]);
 
   const tasksByDay = useMemo(() => {
     const m = new Map<string, Task[]>();
@@ -256,10 +258,10 @@ function CalendarPage() {
 
   const hasPersonalTasks = tasks.some((t) => !t.project_id);
   const activeFiltersCount =
-    selectedPeople.size + (includeUnassigned ? 0 : 1) + selectedClients.size;
+    selectedPeople.size + (unassignedSelected ? 1 : 0) + selectedClients.size;
 
   return (
-    <div className="p-6 flex flex-col gap-4">
+    <div className="p-4 sm:p-6 flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Calendário</h1>
@@ -310,11 +312,11 @@ function CalendarPage() {
           <PopoverContent className="w-64 p-2">
             <ScrollArea className="max-h-72">
               <button
-                onClick={() => setIncludeUnassigned((v) => !v)}
+                onClick={() => setUnassignedSelected((v) => !v)}
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-accent text-sm"
               >
                 <div className="h-4 w-4 rounded border flex items-center justify-center">
-                  {includeUnassigned && <Check className="h-3 w-3" />}
+                  {unassignedSelected && <Check className="h-3 w-3" />}
                 </div>
                 <span className="italic text-muted-foreground">Sem responsável</span>
               </button>
@@ -401,7 +403,7 @@ function CalendarPage() {
             onClick={() => {
               setSelectedPeople(new Set());
               setSelectedClients(new Set());
-              setIncludeUnassigned(true);
+              setUnassignedSelected(false);
             }}
           >
             Limpar filtros
@@ -646,7 +648,10 @@ function DayList({
                 )}
               </div>
               <div className="text-xs text-muted-foreground tabular-nums">
-                {format(new Date(t.due_date!), "HH:mm")}
+                {(() => {
+                  const d = new Date(t.due_date!);
+                  return d.getHours() === 0 && d.getMinutes() === 0 ? "dia inteiro" : format(d, "HH:mm");
+                })()}
               </div>
             </button>
           );

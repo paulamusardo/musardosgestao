@@ -154,7 +154,7 @@ export function AppSidebar() {
     };
     load();
     const ch = supabase
-      .channel("sidebar-projects")
+      .channel(`sidebar-projects-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "project_members" }, load)
       .subscribe();

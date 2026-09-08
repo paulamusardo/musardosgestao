@@ -4,17 +4,20 @@ import { CSS } from "@dnd-kit/utilities";
 import { Calendar, Timer, Check } from "lucide-react";
 import { format, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Paperclip, AlertTriangle, FileText } from "lucide-react";
 import type { Task, Profile, TaskTimeEntry } from "./types";
 import { formatDuration } from "./types";
 import { stripHtml } from "./RichTextEditor";
-import { AttachmentCount, PinnedAttachmentPreview } from "./AttachmentList";
 
+export type PinnedPreview = { name: string; mime: string | null; url: string | null };
 
 export function TaskCardView({
   task,
   assignees,
   openEntry,
   isDone,
+  attachmentCount = 0,
+  pinned,
   onOpen,
   dragging,
   selectionMode,
@@ -25,6 +28,8 @@ export function TaskCardView({
   assignees?: Profile[];
   openEntry?: TaskTimeEntry | null;
   isDone?: boolean;
+  attachmentCount?: number;
+  pinned?: PinnedPreview;
   onOpen?: () => void;
   dragging?: boolean;
   selectionMode?: boolean;
@@ -47,9 +52,11 @@ export function TaskCardView({
     return () => clearInterval(t);
   }, [openEntry?.id]);
 
-  const liveSeconds = openEntry
-    ? task.total_seconds + Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
-    : task.total_seconds;
+  const runningSeconds = openEntry
+    ? Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
+    : 0;
+  const liveSeconds = task.total_seconds + runningSeconds;
+  const longRunning = runningSeconds > 4 * 3600;
 
   // Track recent drag so the synthetic click after pointer release does not open the dialog.
   const justDragged = useRef(false);
@@ -92,7 +99,20 @@ export function TaskCardView({
         </div>
       )}
 
-      <PinnedAttachmentPreview taskId={task.id} />
+      {pinned && (
+        <div className="mb-2 -mx-3 -mt-3 border-b bg-muted/40">
+          {pinned.mime?.startsWith("image/") && pinned.url ? (
+            <img src={pinned.url} alt={pinned.name} className="w-full h-28 object-cover" />
+          ) : pinned.mime?.startsWith("video/") && pinned.url ? (
+            <video src={pinned.url} muted className="w-full h-28 bg-black object-contain pointer-events-none" />
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+              <FileText className="h-4 w-4 shrink-0" />
+              <span className="truncate">{pinned.name}</span>
+            </div>
+          )}
+        </div>
+      )}
       <div className="text-sm font-medium leading-snug">{task.title}</div>
       {task.description && stripHtml(task.description) && (
         <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{stripHtml(task.description)}</p>
@@ -115,7 +135,19 @@ export function TaskCardView({
             {formatDuration(liveSeconds)}
           </div>
         )}
-        <AttachmentCount taskId={task.id} />
+        {longRunning && (
+          <div
+            className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400"
+            title="Cronômetro rodando há mais de 4 horas — lembre de pausar ou concluir a tarefa"
+          >
+            <AlertTriangle className="h-3 w-3" /> cronômetro esquecido?
+          </div>
+        )}
+        {attachmentCount > 0 && (
+          <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+            <Paperclip className="h-3 w-3" /> {attachmentCount}
+          </span>
+        )}
         <div className="ml-auto flex -space-x-1.5">
           {(assignees ?? []).slice(0, 3).map((p) => {
             const name = p.display_name || p.email || "?";
