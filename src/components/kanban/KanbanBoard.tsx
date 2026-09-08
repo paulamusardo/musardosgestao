@@ -194,6 +194,9 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "project_members", filter: `project_id=eq.${projectId}` }, () => loadMembers())
       .on("postgres_changes", { event: "*", schema: "public", table: "task_assignees" }, () => loadTasks())
       .on("postgres_changes", { event: "*", schema: "public", table: "task_time_entries" }, () => loadTasks())
+      .on("postgres_changes", { event: "*", schema: "public", table: "task_attachments" }, () => {
+        setTasks((prev) => { void loadAttachments(prev.map((t) => t.id)); return prev; });
+      })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
