@@ -34,6 +34,8 @@ function MyKanbanPage() {
   const [columnsForOpen, setColumnsForOpen] = useState<ProjectColumn[]>([]);
   const [membersForOpen, setMembersForOpen] = useState<Profile[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [attCounts, setAttCounts] = useState<Record<string, number>>({});
+  const [pinnedByTask, setPinnedByTask] = useState<Record<string, { name: string; mime: string | null; url: string | null }>>({});
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -82,6 +84,27 @@ function MyKanbanPage() {
     const entriesMap: Record<string, TaskTimeEntry> = {};
     ((eData ?? []) as TaskTimeEntry[]).forEach((e) => { entriesMap[e.task_id] = e; });
     setOpenEntries(entriesMap);
+
+    // one batched attachment query for every card on screen
+    const { data: atts } = await supabase
+      .from("task_attachments")
+      .select("id, task_id, name, mime, path, pinned")
+      .in("task_id", taskIds);
+    const rows = (atts ?? []) as { task_id: string; name: string; mime: string | null; path: string; pinned: boolean }[];
+    const counts: Record<string, number> = {};
+    rows.forEach((r) => { counts[r.task_id] = (counts[r.task_id] ?? 0) + 1; });
+    setAttCounts(counts);
+    const pinnedRows = rows.filter((r) => r.pinned);
+    if (pinnedRows.length) {
+      const { data: signed } = await supabase.storage
+        .from("task-attachments")
+        .createSignedUrls(pinnedRows.map((r) => r.path), 3600);
+      const pmap: Record<string, { name: string; mime: string | null; url: string | null }> = {};
+      pinnedRows.forEach((r, i) => { pmap[r.task_id] = { name: r.name, mime: r.mime, url: signed?.[i]?.signedUrl ?? null }; });
+      setPinnedByTask(pmap);
+    } else {
+      setPinnedByTask({});
+    }
   };
 
   useEffect(() => {
@@ -168,9 +191,9 @@ function MyKanbanPage() {
         <h1 className="text-2xl font-bold tracking-tight">Meu Kanban</h1>
         <p className="text-sm text-muted-foreground">Tarefas em que você é responsável, agrupadas por status. Mover aqui atualiza o Kanban do projeto.</p>
       </div>
-      <div className="flex-1 overflow-x-auto">
+      <div className="flex-1 overflow-x-auto board-scroll">
         <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
-          <div className="flex gap-4 px-6 pb-6 min-w-max">
+          <div className="flex gap-4 px-4 sm:px-6 pb-6 w-full">
             {PERSONAL_COLUMNS.map((pc) => {
               const items = grouped[pc.kind];
               const fakeCol: ProjectColumn = {
@@ -193,6 +216,8 @@ function MyKanbanPage() {
                           assignees={assigneesByTask[t.id]}
                           openEntry={openEntries[t.id] ?? null}
                           isDone={pc.kind === "done"}
+                          attachmentCount={attCounts[t.id] ?? 0}
+                          pinned={pinnedByTask[t.id]}
                           onOpen={() => openTaskDialog(t)}
                         />
                       </div>
