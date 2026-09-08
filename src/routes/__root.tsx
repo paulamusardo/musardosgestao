@@ -48,10 +48,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Flowboard — Kanban da equipe" },
+      { title: "Musardos · Gestão — Kanban da equipe" },
       { name: "description", content: "Gestão de atividades em Kanban para a equipe, na nuvem." },
-      { property: "og:title", content: "Flowboard — Kanban da equipe" },
-      { name: "twitter:title", content: "Flowboard — Kanban da equipe" },
+      { property: "og:title", content: "Musardos · Gestão — Kanban da equipe" },
+      { name: "twitter:title", content: "Musardos · Gestão — Kanban da equipe" },
       { property: "og:description", content: "Gestão de atividades em Kanban para a equipe, na nuvem." },
       { name: "twitter:description", content: "Gestão de atividades em Kanban para a equipe, na nuvem." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/14249a90-6080-4af5-85de-8a4e75d810bc" },
