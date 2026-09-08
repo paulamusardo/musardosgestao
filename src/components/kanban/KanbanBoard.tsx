@@ -55,6 +55,8 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
   const [assigneeFilter, setAssigneeFilter] = useState<"all" | "unassigned" | "assigned" | string>("all");
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [attCounts, setAttCounts] = useState<Record<string, number>>({});
+  const [pinnedByTask, setPinnedByTask] = useState<Record<string, { name: string; mime: string | null; url: string | null }>>({});
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
@@ -147,10 +149,37 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       const entriesMap: Record<string, TaskTimeEntry> = {};
       ((eData ?? []) as TaskTimeEntry[]).forEach((e) => { entriesMap[e.task_id] = e; });
       setOpenEntries(entriesMap);
+
+      await loadAttachments(ids);
     } else {
       setAssigneesByTask({});
       setOpenEntries({});
+      setAttCounts({});
+      setPinnedByTask({});
     }
+  };
+
+  // Single batched query for all attachments of the board (avoids one request per card).
+  const loadAttachments = async (ids: string[]) => {
+    if (!ids.length) { setAttCounts({}); setPinnedByTask({}); return; }
+    const { data } = await supabase
+      .from("task_attachments")
+      .select("id, task_id, name, mime, path, pinned")
+      .in("task_id", ids);
+    const rows = (data ?? []) as { id: string; task_id: string; name: string; mime: string | null; path: string; pinned: boolean }[];
+    const counts: Record<string, number> = {};
+    const pinnedRows = rows.filter((r) => r.pinned);
+    rows.forEach((r) => { counts[r.task_id] = (counts[r.task_id] ?? 0) + 1; });
+    setAttCounts(counts);
+    if (!pinnedRows.length) { setPinnedByTask({}); return; }
+    const { data: signed } = await supabase.storage
+      .from("task-attachments")
+      .createSignedUrls(pinnedRows.map((r) => r.path), 3600);
+    const map: Record<string, { name: string; mime: string | null; url: string | null }> = {};
+    pinnedRows.forEach((r, i) => {
+      map[r.task_id] = { name: r.name, mime: r.mime, url: signed?.[i]?.signedUrl ?? null };
+    });
+    setPinnedByTask(map);
   };
 
   useEffect(() => {
