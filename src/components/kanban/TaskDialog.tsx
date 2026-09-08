@@ -317,13 +317,23 @@ export function TaskDialog({
         </div>
 
 
-        <div className="rounded-lg border p-3 flex items-center gap-3">
-          <Timer className={`h-5 w-5 ${openEntry ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
-          <div className="flex-1">
-            <div className="text-xs uppercase text-muted-foreground">Tempo total</div>
-            <div className="font-mono text-lg tabular-nums">{formatDurationLong(liveSeconds)}{tick < 0 ? "" : ""}</div>
+        <div className="rounded-lg border p-3 space-y-2">
+          <div className="flex items-center gap-3">
+            <Timer className={`h-5 w-5 ${openEntry ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
+            <div className="flex-1">
+              <div className="text-xs uppercase text-muted-foreground">Tempo total</div>
+              <div className="font-mono text-lg tabular-nums">{formatDurationLong(liveSeconds)}{tick < 0 ? "" : ""}</div>
+            </div>
+            {openEntry && <span className="text-xs text-primary font-medium">em execução</span>}
+            {openEntry && (
+              <Button size="sm" variant="outline" onClick={stopTimer}>Parar cronômetro</Button>
+            )}
           </div>
-          {openEntry && <span className="text-xs text-primary font-medium">em execução</span>}
+          {longRunning && (
+            <p className="text-[11px] text-amber-600 dark:text-amber-400">
+              Este cronômetro está rodando há mais de 4 horas. Se você esqueceu de pausar, clique em “Parar cronômetro”.
+            </p>
+          )}
         </div>
 
         <div>
