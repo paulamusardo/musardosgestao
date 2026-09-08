@@ -85,9 +85,31 @@ export function TaskDialog({
     })();
   }, [user?.id]);
 
-  const liveSeconds = openEntry
-    ? task.total_seconds + Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
-    : task.total_seconds;
+  const runningSeconds = openEntry
+    ? Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000)
+    : 0;
+  const liveSeconds = task.total_seconds + runningSeconds;
+  const longRunning = runningSeconds > 4 * 3600;
+
+  // Close the running time entry and bank the elapsed seconds on the task.
+  const stopTimer = async () => {
+    if (!openEntry) return;
+    const elapsed = Math.max(0, Math.floor((Date.now() - new Date(openEntry.started_at).getTime()) / 1000));
+    const { error: e1 } = await supabase
+      .from("task_time_entries")
+      .update({ ended_at: new Date().toISOString() })
+      .eq("id", openEntry.id);
+    if (e1) return toast.error(e1.message);
+    const { data, error: e2 } = await supabase
+      .from("tasks")
+      .update({ total_seconds: task.total_seconds + elapsed })
+      .eq("id", task.id)
+      .select()
+      .single();
+    if (e2) return toast.error(e2.message);
+    if (data) onChange(data as unknown as Task);
+    toast.success("Cronômetro parado");
+  };
 
   const loadComments = async () => {
     const { data, error } = await supabase
