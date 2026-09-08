@@ -16,7 +16,7 @@ export function Column({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${column.id}` });
   return (
-    <div className="w-80 shrink-0 flex flex-col rounded-xl bg-muted/40 border">
+    <div className="basis-72 sm:basis-80 grow shrink-0 max-w-[26rem] flex flex-col rounded-xl bg-muted/40 border">
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <div className="flex items-center gap-2 min-w-0">
           <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: column.color }} />

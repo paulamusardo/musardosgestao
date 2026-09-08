@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Trash2, ArrowUp, ArrowDown, Plus, Timer } from "lucide-react";
-import type { ProjectColumn } from "./types";
+import type { ProjectColumn, Task } from "./types";
 
 const COLOR_PALETTE = ["#94a3b8", "#3b82f6", "#f59e0b", "#10b981", "#ef4444", "#a855f7", "#06b6d4", "#ec4899"];
 
