@@ -97,7 +97,20 @@ export function TaskCardView({
         </div>
       )}
 
-      <PinnedAttachmentPreview taskId={task.id} />
+      {pinned && (
+        <div className="mb-2 -mx-3 -mt-3 border-b bg-muted/40">
+          {pinned.mime?.startsWith("image/") && pinned.url ? (
+            <img src={pinned.url} alt={pinned.name} className="w-full h-28 object-cover" />
+          ) : pinned.mime?.startsWith("video/") && pinned.url ? (
+            <video src={pinned.url} muted className="w-full h-28 bg-black object-contain pointer-events-none" />
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+              <FileText className="h-4 w-4 shrink-0" />
+              <span className="truncate">{pinned.name}</span>
+            </div>
+          )}
+        </div>
+      )}
       <div className="text-sm font-medium leading-snug">{task.title}</div>
       {task.description && stripHtml(task.description) && (
         <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{stripHtml(task.description)}</p>
