@@ -80,7 +80,6 @@ function CalendarPage() {
         setTasks([]);
         setAssigneesByTask({});
         setPeople([]);
-        setProjects([]);
         return;
       }
     }
@@ -96,15 +95,6 @@ function CalendarPage() {
     const list = ((data ?? []) as unknown) as Task[];
     setTasks(list);
 
-    // All projects the user belongs to, so the client filter lists every client
-    const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
-    const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
-    if (memberIds.length) {
-      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds);
-      setProjects((ps ?? []) as Project[]);
-    } else {
-      setProjects([]);
-    }
 
     const taskIds = list.map((t) => t.id);
     if (taskIds.length) {
