@@ -521,7 +521,7 @@ export function TaskDialog({
                       <span className="text-[11px] text-muted-foreground">
                         {format(new Date(c.created_at), "dd MMM HH:mm", { locale: ptBR })}
                       </span>
-                      {mine && (
+                      {(mine || isOwner) && (
                         <button onClick={() => deleteComment(c.id)} className="ml-auto opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
