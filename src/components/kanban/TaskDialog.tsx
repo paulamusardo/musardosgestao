@@ -52,6 +52,22 @@ export function TaskDialog({
   const [posting, setPosting] = useState(false);
   const [tick, setTick] = useState(0);
   const [myProjects, setMyProjects] = useState<Project[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  // Owner of the project has full control over every card, comment and file.
+  useEffect(() => {
+    (async () => {
+      if (!user || !task.project_id) { setIsOwner(false); return; }
+      const { data } = await supabase
+        .from("project_members")
+        .select("role")
+        .eq("project_id", task.project_id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setIsOwner((data as { role?: string } | null)?.role === "owner");
+    })();
+  }, [user?.id, task.project_id]);
 
   useEffect(() => {
     setTitle(task.title);
