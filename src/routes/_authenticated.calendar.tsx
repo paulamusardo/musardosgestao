@@ -127,6 +127,28 @@ function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range.start.getTime(), range.end.getTime(), scope, user?.id]);
 
+  // Every project the user belongs to, independent of the visible tasks
+  useEffect(() => {
+    if (!user) {
+      setProjects([]);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
+      const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
+      if (!memberIds.length) {
+        if (alive) setProjects([]);
+        return;
+      }
+      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds).order("name");
+      if (alive) setProjects((ps ?? []) as Project[]);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [user?.id]);
+
   useEffect(() => {
     const ch = supabase
       .channel(`cal-rt-${crypto.randomUUID()}`)
@@ -145,16 +167,17 @@ function CalendarPage() {
     return m;
   }, [projects]);
 
-  // Distinct clients
+  // One entry per project (never merged by client name)
   const clients = useMemo(() => {
-    const m = new Map<string, { key: string; label: string; color: string }>();
-    projects.forEach((p) => {
-      const key = p.client?.trim() ? `client:${p.client.trim()}` : `project:${p.id}`;
-      const label = p.client?.trim() || p.name;
-      if (!m.has(key)) m.set(key, { key, label, color: p.color });
-    });
-    return Array.from(m.values()).sort((a, b) => a.label.localeCompare(b.label));
+    return projects
+      .map((p) => ({
+        key: `project:${p.id}`,
+        label: p.client?.trim() ? `${p.name} · ${p.client.trim()}` : p.name,
+        color: p.color,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }, [projects]);
+
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
