@@ -240,10 +240,13 @@ export function TaskDialog({
   };
 
   const deleteTask = async () => {
+    if (deleting) return;
     if (!confirm("Excluir esta tarefa?")) return;
-    const { error } = await supabase.from("tasks").delete().eq("id", task.id);
-    if (error) return toast.error(error.message);
+    setDeleting(true);
+    // Close right away; the delete finishes in the background.
     onDeleted();
+    const { error } = await supabase.from("tasks").delete().eq("id", task.id);
+    if (error) toast.error(error.message);
   };
 
   const duplicateTask = async () => {
