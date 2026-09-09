@@ -192,11 +192,8 @@ function CalendarPage() {
       if (selectedClients.size > 0) {
         if (!t.project_id) {
           if (!selectedClients.has("personal")) return false;
-        } else {
-          const proj = projectsById[t.project_id];
-          if (!proj) return false;
-          const key = proj.client?.trim() ? `client:${proj.client.trim()}` : `project:${proj.id}`;
-          if (!selectedClients.has(key)) return false;
+        } else if (!selectedClients.has(`project:${t.project_id}`)) {
+          return false;
         }
       }
       return true;
