@@ -52,6 +52,22 @@ export function TaskDialog({
   const [posting, setPosting] = useState(false);
   const [tick, setTick] = useState(0);
   const [myProjects, setMyProjects] = useState<Project[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  // Owner of the project has full control over every card, comment and file.
+  useEffect(() => {
+    (async () => {
+      if (!user || !task.project_id) { setIsOwner(false); return; }
+      const { data } = await supabase
+        .from("project_members")
+        .select("role")
+        .eq("project_id", task.project_id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setIsOwner((data as { role?: string } | null)?.role === "owner");
+    })();
+  }, [user?.id, task.project_id]);
 
   useEffect(() => {
     setTitle(task.title);
@@ -143,6 +159,9 @@ export function TaskDialog({
   }, [task.id]);
 
   const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean }>) => {
+    const previous = task;
+    // Optimistic: reflect the change instantly, reconcile with the server after.
+    onChange({ ...task, ...patch } as Task);
     const { data, error } = await supabase
       .from("tasks")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -150,7 +169,10 @@ export function TaskDialog({
       .eq("id", task.id)
       .select()
       .single();
-    if (error) return toast.error(error.message);
+    if (error) {
+      onChange(previous);
+      return toast.error(error.message);
+    }
     if (data) onChange(data as unknown as Task);
   };
 
@@ -218,10 +240,13 @@ export function TaskDialog({
   };
 
   const deleteTask = async () => {
+    if (deleting) return;
     if (!confirm("Excluir esta tarefa?")) return;
-    const { error } = await supabase.from("tasks").delete().eq("id", task.id);
-    if (error) return toast.error(error.message);
+    setDeleting(true);
+    // Close right away; the delete finishes in the background.
     onDeleted();
+    const { error } = await supabase.from("tasks").delete().eq("id", task.id);
+    if (error) toast.error(error.message);
   };
 
   const duplicateTask = async () => {
@@ -256,8 +281,13 @@ export function TaskDialog({
   };
 
   const deleteComment = async (id: string) => {
+    const snapshot = comments;
+    setComments((cs) => cs.filter((c) => c.id !== id));
     const { error } = await supabase.from("comments").delete().eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) {
+      setComments(snapshot);
+      toast.error(error.message);
+    }
   };
 
   return (
@@ -491,7 +521,7 @@ export function TaskDialog({
                       <span className="text-[11px] text-muted-foreground">
                         {format(new Date(c.created_at), "dd MMM HH:mm", { locale: ptBR })}
                       </span>
-                      {mine && (
+                      {(mine || isOwner) && (
                         <button onClick={() => deleteComment(c.id)} className="ml-auto opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
