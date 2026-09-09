@@ -135,13 +135,9 @@ function CalendarPage() {
     }
     let alive = true;
     (async () => {
-      const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
-      const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
-      if (!memberIds.length) {
-        if (alive) setProjects([]);
-        return;
-      }
-      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds).order("name");
+      // RLS on projects already limits to projects the user owns or belongs to,
+      // so a plain select returns everything visible to them (no extra joins).
+      const { data: ps } = await supabase.from("projects").select("*").order("name");
       if (alive) setProjects((ps ?? []) as Project[]);
     })();
     return () => {
@@ -393,7 +389,7 @@ function CalendarPage() {
                 Limpar
               </Button>
             </div>
-            <ScrollArea className="max-h-72">
+            <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
               {hasPersonalTasks && (
                 <button
                   onClick={() => toggleClient("personal")}
@@ -424,7 +420,7 @@ function CalendarPage() {
                   </button>
                 );
               })}
-            </ScrollArea>
+            </div>
           </PopoverContent>
         </Popover>
 
