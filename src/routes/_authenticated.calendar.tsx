@@ -364,13 +364,35 @@ function CalendarPage() {
         <Popover>
           <PopoverTrigger asChild>
             <Button size="sm" variant="outline">
-              Clientes
+              Projetos
               {selectedClients.size > 0 && (
                 <Badge variant="secondary" className="ml-2">{selectedClients.size}</Badge>
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-2">
+          <PopoverContent className="w-72 p-2">
+            <div className="flex items-center justify-between gap-2 px-1 pb-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-2 text-xs"
+                onClick={() =>
+                  setSelectedClients(
+                    new Set([...(hasPersonalTasks ? ["personal"] : []), ...clients.map((c) => c.key)]),
+                  )
+                }
+              >
+                Selecionar todos
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-2 text-xs"
+                onClick={() => setSelectedClients(new Set())}
+              >
+                Limpar
+              </Button>
+            </div>
             <ScrollArea className="max-h-72">
               {hasPersonalTasks && (
                 <button
@@ -380,11 +402,11 @@ function CalendarPage() {
                   <div className="h-4 w-4 rounded border flex items-center justify-center">
                     {selectedClients.has("personal") && <Check className="h-3 w-3" />}
                   </div>
-                  <span className="italic text-muted-foreground">Pessoal (sem cliente)</span>
+                  <span className="italic text-muted-foreground">Pessoal (sem projeto)</span>
                 </button>
               )}
               {clients.length === 0 && !hasPersonalTasks && (
-                <div className="px-2 py-1.5 text-xs text-muted-foreground">Nenhum cliente no período</div>
+                <div className="px-2 py-1.5 text-xs text-muted-foreground">Nenhum projeto disponível</div>
               )}
               {clients.map((c) => {
                 const checked = selectedClients.has(c.key);
