@@ -420,7 +420,7 @@ function CalendarPage() {
                   </button>
                 );
               })}
-            </ScrollArea>
+            </div>
           </PopoverContent>
         </Popover>
 
