@@ -389,7 +389,7 @@ function CalendarPage() {
                 Limpar
               </Button>
             </div>
-            <ScrollArea className="max-h-72">
+            <div className="max-h-72 overflow-y-auto overscroll-contain pr-1">
               {hasPersonalTasks && (
                 <button
                   onClick={() => toggleClient("personal")}
