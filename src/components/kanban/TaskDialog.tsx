@@ -159,6 +159,9 @@ export function TaskDialog({
   }, [task.id]);
 
   const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean }>) => {
+    const previous = task;
+    // Optimistic: reflect the change instantly, reconcile with the server after.
+    onChange({ ...task, ...patch } as Task);
     const { data, error } = await supabase
       .from("tasks")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -166,7 +169,10 @@ export function TaskDialog({
       .eq("id", task.id)
       .select()
       .single();
-    if (error) return toast.error(error.message);
+    if (error) {
+      onChange(previous);
+      return toast.error(error.message);
+    }
     if (data) onChange(data as unknown as Task);
   };
 
