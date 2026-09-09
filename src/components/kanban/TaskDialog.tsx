@@ -281,8 +281,13 @@ export function TaskDialog({
   };
 
   const deleteComment = async (id: string) => {
+    const snapshot = comments;
+    setComments((cs) => cs.filter((c) => c.id !== id));
     const { error } = await supabase.from("comments").delete().eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) {
+      setComments(snapshot);
+      toast.error(error.message);
+    }
   };
 
   return (
