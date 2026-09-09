@@ -80,7 +80,6 @@ function CalendarPage() {
         setTasks([]);
         setAssigneesByTask({});
         setPeople([]);
-        setProjects([]);
         return;
       }
     }
@@ -96,15 +95,6 @@ function CalendarPage() {
     const list = ((data ?? []) as unknown) as Task[];
     setTasks(list);
 
-    // All projects the user belongs to, so the client filter lists every client
-    const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
-    const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
-    if (memberIds.length) {
-      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds);
-      setProjects((ps ?? []) as Project[]);
-    } else {
-      setProjects([]);
-    }
 
     const taskIds = list.map((t) => t.id);
     if (taskIds.length) {
@@ -137,6 +127,28 @@ function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range.start.getTime(), range.end.getTime(), scope, user?.id]);
 
+  // Every project the user belongs to, independent of the visible tasks
+  useEffect(() => {
+    if (!user) {
+      setProjects([]);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const { data: pm } = await supabase.from("project_members").select("project_id").eq("user_id", user.id);
+      const memberIds = ((pm ?? []) as { project_id: string }[]).map((m) => m.project_id);
+      if (!memberIds.length) {
+        if (alive) setProjects([]);
+        return;
+      }
+      const { data: ps } = await supabase.from("projects").select("*").in("id", memberIds).order("name");
+      if (alive) setProjects((ps ?? []) as Project[]);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [user?.id]);
+
   useEffect(() => {
     const ch = supabase
       .channel(`cal-rt-${crypto.randomUUID()}`)
@@ -155,16 +167,17 @@ function CalendarPage() {
     return m;
   }, [projects]);
 
-  // Distinct clients
+  // One entry per project (never merged by client name)
   const clients = useMemo(() => {
-    const m = new Map<string, { key: string; label: string; color: string }>();
-    projects.forEach((p) => {
-      const key = p.client?.trim() ? `client:${p.client.trim()}` : `project:${p.id}`;
-      const label = p.client?.trim() || p.name;
-      if (!m.has(key)) m.set(key, { key, label, color: p.color });
-    });
-    return Array.from(m.values()).sort((a, b) => a.label.localeCompare(b.label));
+    return projects
+      .map((p) => ({
+        key: `project:${p.id}`,
+        label: p.client?.trim() ? `${p.name} · ${p.client.trim()}` : p.name,
+        color: p.color,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }, [projects]);
+
 
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
@@ -179,11 +192,8 @@ function CalendarPage() {
       if (selectedClients.size > 0) {
         if (!t.project_id) {
           if (!selectedClients.has("personal")) return false;
-        } else {
-          const proj = projectsById[t.project_id];
-          if (!proj) return false;
-          const key = proj.client?.trim() ? `client:${proj.client.trim()}` : `project:${proj.id}`;
-          if (!selectedClients.has(key)) return false;
+        } else if (!selectedClients.has(`project:${t.project_id}`)) {
+          return false;
         }
       }
       return true;
@@ -354,13 +364,35 @@ function CalendarPage() {
         <Popover>
           <PopoverTrigger asChild>
             <Button size="sm" variant="outline">
-              Clientes
+              Projetos
               {selectedClients.size > 0 && (
                 <Badge variant="secondary" className="ml-2">{selectedClients.size}</Badge>
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-2">
+          <PopoverContent className="w-72 p-2">
+            <div className="flex items-center justify-between gap-2 px-1 pb-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-2 text-xs"
+                onClick={() =>
+                  setSelectedClients(
+                    new Set([...(hasPersonalTasks ? ["personal"] : []), ...clients.map((c) => c.key)]),
+                  )
+                }
+              >
+                Selecionar todos
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-2 text-xs"
+                onClick={() => setSelectedClients(new Set())}
+              >
+                Limpar
+              </Button>
+            </div>
             <ScrollArea className="max-h-72">
               {hasPersonalTasks && (
                 <button
@@ -370,11 +402,11 @@ function CalendarPage() {
                   <div className="h-4 w-4 rounded border flex items-center justify-center">
                     {selectedClients.has("personal") && <Check className="h-3 w-3" />}
                   </div>
-                  <span className="italic text-muted-foreground">Pessoal (sem cliente)</span>
+                  <span className="italic text-muted-foreground">Pessoal (sem projeto)</span>
                 </button>
               )}
               {clients.length === 0 && !hasPersonalTasks && (
-                <div className="px-2 py-1.5 text-xs text-muted-foreground">Nenhum cliente no período</div>
+                <div className="px-2 py-1.5 text-xs text-muted-foreground">Nenhum projeto disponível</div>
               )}
               {clients.map((c) => {
                 const checked = selectedClients.has(c.key);
