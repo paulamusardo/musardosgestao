@@ -194,6 +194,44 @@ export type Database = {
           },
         ]
       }
+      project_public_shares: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          id: string
+          project_id: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by: string
+          id?: string
+          project_id: string
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          project_id?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_public_shares_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           client: string | null
@@ -442,6 +480,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_project_board: { Args: { _token: string }; Returns: Json }
       is_project_member: {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean

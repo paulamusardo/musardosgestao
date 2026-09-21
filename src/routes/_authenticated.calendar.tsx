@@ -33,7 +33,17 @@ import type {
   TaskTimeEntry,
 } from "@/components/kanban/types";
 
-export const Route = createFileRoute("/_authenticated/calendar")({ component: CalendarPage });
+export const Route = createFileRoute("/_authenticated/calendar")({
+  head: () => ({ meta: [
+    { title: "Calendário — Musardos Gestão" },
+    { name: "description", content: "Calendário de tarefas e entregas dos projetos." },
+    { property: "og:title", content: "Calendário — Musardos Gestão" },
+    { property: "og:description", content: "Calendário de tarefas e entregas dos projetos." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: CalendarPage,
+});
 
 type ViewMode = "day" | "week" | "month";
 

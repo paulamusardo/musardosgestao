@@ -1,7 +1,17 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 
-export const Route = createFileRoute("/")({ component: Index });
+export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "Musardos Gestão" },
+    { name: "description", content: "Gestão de projetos, tarefas e entregas da Musardos." },
+    { property: "og:title", content: "Musardos Gestão" },
+    { property: "og:description", content: "Gestão de projetos, tarefas e entregas da Musardos." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: Index,
+});
 
 function Index() {
   const { loading, user } = useAuth();

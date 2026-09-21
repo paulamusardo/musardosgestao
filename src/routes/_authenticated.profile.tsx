@@ -8,7 +8,17 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2, Upload } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
+export const Route = createFileRoute("/_authenticated/profile")({
+  head: () => ({ meta: [
+    { title: "Perfil — Musardos Gestão" },
+    { name: "description", content: "Configurações do seu perfil na Musardos Gestão." },
+    { property: "og:title", content: "Perfil — Musardos Gestão" },
+    { property: "og:description", content: "Configurações do seu perfil na Musardos Gestão." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: ProfilePage,
+});
 
 function ProfilePage() {
   const { user } = useAuth();
