@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Calendar, Clock3, FileText, MessageSquare, Paperclip, RefreshCw, UserRound } from "lucide-react";
-import { format } from "date-fns";
+import { Calendar, ChevronLeft, ChevronRight, Clock3, Columns3, FileText, MessageSquare, Paperclip, RefreshCw, UserRound } from "lucide-react";
+import { addMonths, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { MusardosLogo } from "@/components/brand/MusardosLogo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RichTextView, stripHtml } from "./RichTextEditor";
 import { formatDuration } from "./types";
 import type { Json } from "@/integrations/supabase/types";
@@ -106,8 +107,108 @@ function TaskDetails({ task, onClose }: { task: PublicTask; onClose: () => void 
   );
 }
 
+const weekDayLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+function PublicCalendar({ tasks, columns, onOpenTask }: {
+  tasks: PublicTask[];
+  columns: PublicBoard["columns"];
+  onOpenTask: (task: PublicTask) => void;
+}) {
+  const [cursor, setCursor] = useState(new Date());
+  const [openDay, setOpenDay] = useState<Date | null>(null);
+  const columnsById = useMemo(() => new Map(columns.map((column) => [column.id, column])), [columns]);
+  const tasksByDay = useMemo(() => {
+    const grouped = new Map<string, PublicTask[]>();
+    tasks.forEach((task) => {
+      if (!task.due_date) return;
+      const key = format(new Date(task.due_date), "yyyy-MM-dd");
+      grouped.set(key, [...(grouped.get(key) ?? []), task]);
+    });
+    grouped.forEach((items) => items.sort((a, b) => new Date(a.due_date ?? 0).getTime() - new Date(b.due_date ?? 0).getTime()));
+    return grouped;
+  }, [tasks]);
+  const days = useMemo(() => {
+    const start = startOfWeek(startOfMonth(cursor), { weekStartsOn: 0 });
+    const end = endOfWeek(endOfMonth(cursor), { weekStartsOn: 0 });
+    const result: Date[] = [];
+    for (let day = start; day <= end; day = new Date(day.getTime() + 86400000)) result.push(new Date(day));
+    return result;
+  }, [cursor]);
+  const datedTasks = tasks.filter((task) => task.due_date);
+  const openDayTasks = openDay ? tasksByDay.get(format(openDay, "yyyy-MM-dd")) ?? [] : [];
+
+  const taskButton = (task: PublicTask, compact = false) => {
+    const column = task.column_id ? columnsById.get(task.column_id) : null;
+    return (
+      <Button
+        key={task.id}
+        type="button"
+        variant="ghost"
+        onClick={() => onOpenTask(task)}
+        className={compact ? "h-auto w-full justify-start gap-1.5 overflow-hidden px-1.5 py-1 text-[11px]" : "h-auto w-full justify-start gap-3 border px-3 py-2.5 text-left"}
+      >
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: column?.color ?? "currentColor" }} />
+        <span className="min-w-0 flex-1 truncate">{task.title}</span>
+        {!compact && <span className="shrink-0 text-xs text-muted-foreground">{format(new Date(task.due_date ?? 0), "HH:mm")}</span>}
+      </Button>
+    );
+  };
+
+  return (
+    <div className="p-3 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{datedTasks.length} {datedTasks.length === 1 ? "atividade com prazo" : "atividades com prazo"}</p>
+        <div className="flex items-center gap-1 rounded-md border">
+          <Button type="button" size="icon" variant="ghost" onClick={() => setCursor((date) => addMonths(date, -1))} title="Mês anterior"><ChevronLeft className="h-4 w-4" /></Button>
+          <span className="min-w-32 px-1 text-center text-sm font-medium capitalize">{format(cursor, "MMMM yyyy", { locale: ptBR })}</span>
+          <Button type="button" size="icon" variant="ghost" onClick={() => setCursor((date) => addMonths(date, 1))} title="Próximo mês"><ChevronRight className="h-4 w-4" /></Button>
+          <Button type="button" size="sm" variant="ghost" className="border-l" onClick={() => setCursor(new Date())}>Hoje</Button>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-md border bg-card">
+        <div className="min-w-[760px]">
+          <div className="grid grid-cols-7 border-b bg-muted/40">
+            {weekDayLabels.map((label) => <div key={label} className="px-2 py-2 text-center text-xs font-medium text-muted-foreground">{label}</div>)}
+          </div>
+          <div className="grid grid-cols-7">
+            {days.map((day) => {
+              const key = format(day, "yyyy-MM-dd");
+              const items = tasksByDay.get(key) ?? [];
+              return (
+                <div key={key} className={`min-h-28 border-b border-r p-1.5 ${!isSameMonth(day, cursor) ? "bg-muted/20 text-muted-foreground/60" : ""}`}>
+                  <div className="mb-1 flex items-center justify-end">
+                    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums ${isSameDay(day, new Date()) ? "bg-primary font-semibold text-primary-foreground" : ""}`}>{format(day, "d")}</span>
+                  </div>
+                  <div className="space-y-1">
+                    {items.slice(0, 3).map((task) => taskButton(task, true))}
+                    {items.length > 3 && <Button type="button" variant="link" className="h-auto px-1 py-0 text-[10px]" onClick={() => setOpenDay(day)}>+{items.length - 3} mais — ver todas</Button>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {openDay && (
+        <Dialog open onOpenChange={(open) => !open && setOpenDay(null)}>
+          <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="capitalize">{format(openDay, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</DialogTitle>
+              <DialogDescription>{openDayTasks.length} {openDayTasks.length === 1 ? "atividade neste dia" : "atividades neste dia"}</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">{openDayTasks.map((task) => taskButton(task))}</div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
 export function PublicProjectBoard({ board }: { board: PublicBoard }) {
   const [openTask, setOpenTask] = useState<PublicTask | null>(null);
+  const [view, setView] = useState<"kanban" | "calendar">("kanban");
   const columns = useMemo(() => [...board.columns].sort((a, b) => a.position - b.position), [board.columns]);
 
   return (
@@ -120,12 +221,18 @@ export function PublicProjectBoard({ board }: { board: PublicBoard }) {
             <h1 className="truncate font-semibold">{board.project.name}</h1>
             <p className="truncate text-xs text-muted-foreground">{board.project.client || "Painel compartilhado"}</p>
           </div>
-          <span className="hidden rounded-full border bg-muted/50 px-3 py-1 text-xs text-muted-foreground sm:inline">Somente leitura</span>
+           <Tabs value={view} onValueChange={(value) => setView(value as "kanban" | "calendar")}>
+             <TabsList>
+               <TabsTrigger value="kanban"><Columns3 className="h-4 w-4" /><span className="hidden sm:inline">Kanban</span></TabsTrigger>
+               <TabsTrigger value="calendar"><Calendar className="h-4 w-4" /><span className="hidden sm:inline">Calendário</span></TabsTrigger>
+             </TabsList>
+           </Tabs>
+           <span className="hidden rounded-full border bg-muted/50 px-3 py-1 text-xs text-muted-foreground lg:inline">Somente leitura</span>
           <Button size="icon" variant="ghost" onClick={() => window.location.reload()} title="Atualizar painel"><RefreshCw className="h-4 w-4" /></Button>
         </div>
       </header>
 
-      <main className="overflow-x-auto p-3 sm:p-6">
+       {view === "kanban" ? <main className="overflow-x-auto p-3 sm:p-6">
         <div className="flex min-h-[calc(100vh-7rem)] gap-4">
           {columns.map((column) => {
             const tasks = board.tasks.filter((task) => task.column_id === column.id).sort((a, b) => a.position - b.position);
@@ -156,7 +263,7 @@ export function PublicProjectBoard({ board }: { board: PublicBoard }) {
             </section>;
           })}
         </div>
-      </main>
+       </main> : <PublicCalendar tasks={board.tasks} columns={columns} onOpenTask={setOpenTask} />}
       {openTask && <TaskDetails task={openTask} onClose={() => setOpenTask(null)} />}
     </div>
   );
