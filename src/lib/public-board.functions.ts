@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Json } from "@/integrations/supabase/types";
 
 export type PublicProfile = {
   id: string;
@@ -28,7 +29,7 @@ export type PublicComment = {
 export type PublicActivity = {
   id: string;
   action: string;
-  metadata: Record<string, unknown> | null;
+  metadata: Json;
   created_at: string;
   actor: PublicProfile | null;
 };

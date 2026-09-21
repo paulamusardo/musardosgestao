@@ -24,13 +24,14 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Users, Settings2, Filter, Calendar as CalIcon, UserCheck, CheckSquare, X, FileText } from "lucide-react";
+import { ArrowLeft, Plus, Users, Settings2, Filter, Calendar as CalIcon, UserCheck, CheckSquare, X, FileText, Share2 } from "lucide-react";
 import { Column } from "./Column";
 import { TaskCardView } from "./TaskCard";
 import { TaskDialog } from "./TaskDialog";
 import { MembersDialog } from "./MembersDialog";
 import { ColumnsDialog } from "./ColumnsDialog";
 import { RichTextEditor } from "./RichTextEditor";
+import { ShareProjectDialog } from "./ShareProjectDialog";
 import type { Project, ProjectColumn, Task, Profile, TaskTimeEntry } from "./types";
 
 export function KanbanBoard({ projectId }: { projectId: string }) {
@@ -52,6 +53,7 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
   const [newAssignees, setNewAssignees] = useState<string[]>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [assigneeFilter, setAssigneeFilter] = useState<"all" | "unassigned" | "assigned" | string>("all");
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -318,6 +320,11 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {isOwner && (
+              <Button size="sm" variant="outline" onClick={() => setShareOpen(true)}>
+                <Share2 className="h-4 w-4 mr-1" /> Compartilhar
+              </Button>
+            )}
             <Button
               size="sm"
               variant={selectionMode ? "default" : "outline"}
@@ -530,6 +537,9 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       )}
       {columnsOpen && (
         <ColumnsDialog projectId={projectId} columns={columns} tasks={tasks} isOwner={isOwner} open onClose={() => setColumnsOpen(false)} />
+      )}
+      {shareOpen && (
+        <ShareProjectDialog projectId={projectId} open onClose={() => setShareOpen(false)} />
       )}
 
       {selectionMode && (
