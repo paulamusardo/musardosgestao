@@ -21,7 +21,17 @@ import { TaskDialog } from "@/components/kanban/TaskDialog";
 import { PERSONAL_COLUMNS } from "@/components/kanban/types";
 import type { Task, Project, ProjectColumn, Profile, TaskTimeEntry, ColumnKind } from "@/components/kanban/types";
 
-export const Route = createFileRoute("/_authenticated/me")({ component: MyKanbanPage });
+export const Route = createFileRoute("/_authenticated/me")({
+  head: () => ({ meta: [
+    { title: "Meu Kanban — Musardos Gestão" },
+    { name: "description", content: "Suas tarefas organizadas em um Kanban pessoal." },
+    { property: "og:title", content: "Meu Kanban — Musardos Gestão" },
+    { property: "og:description", content: "Suas tarefas organizadas em um Kanban pessoal." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: MyKanbanPage,
+});
 
 function MyKanbanPage() {
   const { user } = useAuth();

@@ -10,7 +10,17 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { MusardosLogo } from "@/components/brand/MusardosLogo";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
+export const Route = createFileRoute("/login")({
+  head: () => ({ meta: [
+    { title: "Entrar — Musardos Gestão" },
+    { name: "description", content: "Acesse sua conta na plataforma de gestão da Musardos." },
+    { property: "og:title", content: "Entrar — Musardos Gestão" },
+    { property: "og:description", content: "Acesse sua conta na plataforma de gestão da Musardos." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: LoginPage,
+});
 
 function LoginPage() {
   const { user, loading } = useAuth();
