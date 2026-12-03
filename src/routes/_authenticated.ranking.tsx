@@ -14,6 +14,8 @@ export const Route = createFileRoute("/_authenticated/ranking")({
     { name: "description", content: "Pontuação das atividades concluídas no mês." },
     { property: "og:title", content: "Ranking do mês — Musardos Gestão" },
     { property: "og:description", content: "Pontuação das atividades concluídas no mês." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: RankingPage,
 });

@@ -21,6 +21,7 @@ import { ActivityList } from "./ActivityList";
 import { RichTextEditor } from "./RichTextEditor";
 import { PointsPicker } from "./PointsPicker";
 import { BonusEditor } from "./BonusEditor";
+import { completionMonthTimestamp } from "@/lib/completion";
 import { Paperclip, X } from "lucide-react";
 
 export function TaskDialog({
@@ -160,7 +161,7 @@ export function TaskDialog({
     return () => { supabase.removeChannel(ch); };
   }, [task.id]);
 
-  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean; points: number; category_id: string | null; bonus_points: number; bonus_note: string | null }>) => {
+  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean; completed_at: string | null; points: number; category_id: string | null; bonus_points: number; bonus_note: string | null }>) => {
     const previous = task;
     // Optimistic: reflect the change instantly, reconcile with the server after.
     onChange({ ...task, ...patch } as Task);
@@ -362,11 +363,28 @@ export function TaskDialog({
             canEdit={task.project_id ? isOwner : task.created_by === user?.id}
             onSave={(v) => save(v)}
           />
+          {task.completed_at && (
+            <div>
+              <Label htmlFor="completion-month">Mês de conclusão</Label>
+              <Input
+                id="completion-month"
+                type="month"
+                className="mt-1"
+                value={format(new Date(task.completed_at), "yyyy-MM")}
+                onChange={(e) => {
+                  const timestamp = completionMonthTimestamp(e.target.value);
+                  if (timestamp) void save({ completed_at: timestamp });
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <div>
-          <button
+          <Button
             type="button"
+            variant={task.is_content ? "default" : "outline"}
+            size="sm"
             onClick={() => save({ is_content: !task.is_content })}
             className={cn(
               "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition",
@@ -378,7 +396,7 @@ export function TaskDialog({
           >
             <FileText className="h-3.5 w-3.5" />
             {task.is_content ? "Marcado como concluído" : "Marcar como concluído"}
-          </button>
+          </Button>
           <p className="text-[11px] text-muted-foreground mt-1">
             Cards concluídos não aparecem no calendário.
           </p>

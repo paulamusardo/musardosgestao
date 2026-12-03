@@ -15,6 +15,20 @@
       "when": 1796320824774,
       "tag": "0001_restrict_point_categories_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796322908842,
+      "tag": "0002_count_marked_completed_tasks_in_ranking",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796322971501,
+      "tag": "0003_allow_completion_month_adjustment",
+      "breakpoints": true
     }
   ]
 }
