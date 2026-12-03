@@ -22,6 +22,7 @@ export type Database = {
           task_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -52,18 +53,19 @@ export type Database = {
           created_at: string
           id: string
           kind: string
-          metadata: Json
+          metadata: NonNullable<Json>
           project_id: string | null
           read_at: string | null
           task_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
           id?: string
           kind: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           project_id?: string | null
           read_at?: string | null
           task_id?: string | null
@@ -74,7 +76,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           project_id?: string | null
           read_at?: string | null
           task_id?: string | null
@@ -105,6 +107,7 @@ export type Database = {
           email: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -132,6 +135,7 @@ export type Database = {
           position: number
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -170,6 +174,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -204,6 +209,7 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -243,6 +249,7 @@ export type Database = {
           position: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client?: string | null
           color?: string
@@ -270,16 +277,17 @@ export type Database = {
           action: string
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           project_id: string | null
           task_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           project_id?: string | null
           task_id: string
           user_id?: string | null
@@ -288,7 +296,7 @@ export type Database = {
           action?: string
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           project_id?: string | null
           task_id?: string
           user_id?: string | null
@@ -309,6 +317,7 @@ export type Database = {
           task_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           task_id: string
@@ -342,6 +351,7 @@ export type Database = {
           task_id: string
           uploader_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id?: string | null
           created_at?: string
@@ -390,6 +400,7 @@ export type Database = {
           started_at: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           ended_at?: string | null
           id?: string
@@ -428,6 +439,7 @@ export type Database = {
           total_seconds: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           column_id?: string | null
           created_at?: string
