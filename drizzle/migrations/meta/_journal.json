@@ -8,6 +8,13 @@
       "when": 1796320669131,
       "tag": "0000_task_scoring",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796320824774,
+      "tag": "0001_restrict_point_categories_read",
+      "breakpoints": true
     }
   ]
 }
