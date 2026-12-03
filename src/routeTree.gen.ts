@@ -16,6 +16,7 @@ import { Route as AuthenticatedBoardRouteImport } from './routes/_authenticated.
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated.calendar'
 import { Route as AuthenticatedMeRouteImport } from './routes/_authenticated.me'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
+import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated.ranking'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated.projects.index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated.projects.$projectId'
@@ -54,6 +55,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const ShareTokenRoute = ShareTokenRouteImport.update({
   id: '/share/$token',
   path: '/share/$token',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof AuthenticatedCalendarRoute
   '/me': typeof AuthenticatedMeRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/ranking': typeof AuthenticatedRankingRoute
   '/share/$token': typeof ShareTokenRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof AuthenticatedCalendarRoute
   '/me': typeof AuthenticatedMeRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/ranking': typeof AuthenticatedRankingRoute
   '/share/$token': typeof ShareTokenRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/me': typeof AuthenticatedMeRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/share/$token': typeof ShareTokenRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/me'
     | '/profile'
+    | '/ranking'
     | '/share/$token'
     | '/projects/$projectId'
     | '/projects/'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/me'
     | '/profile'
+    | '/ranking'
     | '/share/$token'
     | '/projects/$projectId'
     | '/projects'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/_authenticated/calendar'
     | '/_authenticated/me'
     | '/_authenticated/profile'
+    | '/_authenticated/ranking'
     | '/share/$token'
     | '/_authenticated/projects/$projectId'
     | '/_authenticated/projects/'
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/ranking': {
+      id: '/_authenticated/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof AuthenticatedRankingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/share/$token': {
       id: '/share/$token'
       path: '/share/$token'
@@ -231,6 +250,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedMeRoute: typeof AuthenticatedMeRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedProjectsProjectIdRoute: typeof AuthenticatedProjectsProjectIdRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
 }
@@ -240,6 +260,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedMeRoute: AuthenticatedMeRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedProjectsProjectIdRoute: AuthenticatedProjectsProjectIdRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
 }

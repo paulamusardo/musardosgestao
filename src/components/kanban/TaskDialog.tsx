@@ -19,6 +19,8 @@ import { formatDurationLong } from "./types";
 import { AttachmentList } from "./AttachmentList";
 import { ActivityList } from "./ActivityList";
 import { RichTextEditor } from "./RichTextEditor";
+import { PointsPicker } from "./PointsPicker";
+import { BonusEditor } from "./BonusEditor";
 import { Paperclip, X } from "lucide-react";
 
 export function TaskDialog({
@@ -158,7 +160,7 @@ export function TaskDialog({
     return () => { supabase.removeChannel(ch); };
   }, [task.id]);
 
-  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean }>) => {
+  const save = async (patch: Partial<{ title: string; description: string | null; column_id: string | null; due_date: string | null; is_content: boolean; points: number; category_id: string | null; bonus_points: number; bonus_note: string | null }>) => {
     const previous = task;
     // Optimistic: reflect the change instantly, reconcile with the server after.
     onChange({ ...task, ...patch } as Task);
@@ -346,6 +348,20 @@ export function TaskDialog({
               </PopoverContent>
             </Popover>
           </div>
+        </div>
+
+        <div className="rounded-lg border p-3 space-y-3">
+          <p className="text-sm font-medium">Pontuação</p>
+          <PointsPicker
+            categoryId={task.category_id}
+            points={task.points}
+            onChange={(v) => save(v)}
+          />
+          <BonusEditor
+            task={task}
+            canEdit={task.project_id ? isOwner : task.created_by === user?.id}
+            onSave={(v) => save(v)}
+          />
         </div>
 
         <div>

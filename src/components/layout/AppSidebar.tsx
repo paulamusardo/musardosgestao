@@ -7,6 +7,7 @@ import {
   UserCog,
   LogOut,
   GripVertical,
+  Trophy,
 } from "lucide-react";
 import {
   Sidebar,
@@ -196,6 +197,7 @@ export function AppSidebar() {
     { url: "/me", icon: LayoutDashboard, title: "Meu Kanban" },
     { url: "/calendar", icon: CalendarDays, title: "Calendário" },
     { url: "/projects", icon: FolderKanban, title: "Projetos" },
+    { url: "/ranking", icon: Trophy, title: "Ranking" },
   ];
 
   const name = me?.display_name || user?.email?.split("@")[0] || "Usuário";

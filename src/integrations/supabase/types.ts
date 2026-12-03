@@ -99,6 +99,31 @@ export type Database = {
           },
         ]
       }
+      point_categories: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          points: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          points?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          points?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -425,13 +450,18 @@ export type Database = {
       }
       tasks: {
         Row: {
+          bonus_note: string | null
+          bonus_points: number
+          category_id: string | null
           column_id: string | null
+          completed_at: string | null
           created_at: string
           created_by: string
           description: string | null
           due_date: string | null
           id: string
           is_content: boolean
+          points: number
           position: number
           project_id: string | null
           status: Database["public"]["Enums"]["task_status"]
@@ -441,13 +471,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bonus_note?: string | null
+          bonus_points?: number
+          category_id?: string | null
           column_id?: string | null
+          completed_at?: string | null
           created_at?: string
           created_by: string
           description?: string | null
           due_date?: string | null
           id?: string
           is_content?: boolean
+          points?: number
           position?: number
           project_id?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -456,13 +491,18 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bonus_note?: string | null
+          bonus_points?: number
+          category_id?: string | null
           column_id?: string | null
+          completed_at?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
           due_date?: string | null
           id?: string
           is_content?: boolean
+          points?: number
           position?: number
           project_id?: string | null
           status?: Database["public"]["Enums"]["task_status"]
@@ -471,6 +511,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "point_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_column_id_fkey"
             columns: ["column_id"]

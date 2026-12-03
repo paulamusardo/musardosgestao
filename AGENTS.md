@@ -1,0 +1,2 @@
+- Scoring: tasks.points (set at creation or from point_categories) + tasks.bonus_points (owner-only, enforced by trigger); ranking counts tasks by tasks.completed_at (trigger-set when entering a done column). Why: monthly "who worked most" ranking.
+- Tests live in src/test and run with vitest. Why: keep route folder clean.

@@ -12,6 +12,11 @@ export type Task = {
   created_by: string;
   total_seconds: number;
   is_content: boolean;
+  points: number;
+  category_id: string | null;
+  bonus_points: number;
+  bonus_note: string | null;
+  completed_at: string | null;
   created_at: string;
   updated_at: string;
 };

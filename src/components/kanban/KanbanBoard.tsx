@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Plus, Users, Settings2, Filter, Calendar as CalIcon, UserCheck, CheckSquare, X, FileText, Share2 } from "lucide-react";
 import { Column } from "./Column";
 import { TaskCardView } from "./TaskCard";
+import { PointsPicker } from "./PointsPicker";
 import { TaskDialog } from "./TaskDialog";
 import { MembersDialog } from "./MembersDialog";
 import { ColumnsDialog } from "./ColumnsDialog";
@@ -50,6 +51,7 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
   const [newDesc, setNewDesc] = useState("");
   const [newColumnId, setNewColumnId] = useState<string>("");
   const [newDue, setNewDue] = useState<Date | undefined>(undefined);
+  const [newScore, setNewScore] = useState<{ category_id: string | null; points: number }>({ category_id: null, points: 0 });
   const [newAssignees, setNewAssignees] = useState<string[]>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -291,6 +293,8 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       created_by: user.id,
       project_id: projectId,
       due_date: newDue ? newDue.toISOString() : null,
+      points: newScore.points,
+      category_id: newScore.category_id,
     }).select().single();
     if (error) return toast.error(error.message);
     if (created && newAssignees.length) {
@@ -298,7 +302,7 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       const { error: aErr } = await supabase.from("task_assignees").insert(rows);
       if (aErr) toast.error(aErr.message);
     }
-    setNewTitle(""); setNewDesc(""); setNewDue(undefined); setNewAssignees([]); setNewOpen(false);
+    setNewTitle(""); setNewDesc(""); setNewDue(undefined); setNewScore({ category_id: null, points: 0 }); setNewAssignees([]); setNewOpen(false);
     toast.success("Tarefa criada");
   };
 
@@ -372,6 +376,11 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
                         ))}
                       </div>
                     </div>
+                    <PointsPicker
+                      categoryId={newScore.category_id}
+                      points={newScore.points}
+                      onChange={setNewScore}
+                    />
                     <div>
                       <Label>Prazo</Label>
                       <Popover>
